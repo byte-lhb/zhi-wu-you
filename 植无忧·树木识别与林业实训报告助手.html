@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>植无忧·树木识别与林业实训报告助手</title>
+<style>
+  :root{
+    --primary:#1E5B38;--secondary:#3C8A5B;--surface-1:#E4F1E8;--surface-2:#EFF7F1;
+    --panel:#FFFFFF;--border:#C9DED2;--border-strong:#9CC4AC;--text:#1F2A24;--muted:#5A6B61;
+    --amber-bg:#FFF8E4;--amber-border:#E4CE93;--amber-text:#8A6112;
+    --gray-bg:#EFF2F0;--gray-text:#63706A;--radius:12px;--radius-sm:8px;--maxw:1040px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--surface-2);color:var(--text);font-size:15px;line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 18px;}
+  .proto{background:#EFF7F1;border-bottom:1px solid var(--border);color:#58715F;font-size:12.5px;padding:7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .proto strong{color:#58715F;font-weight:600;}
+  header.appbar{background:var(--panel);border-bottom:1px solid var(--border);}
+  .appbar-inner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px 18px;}
+  .appbar-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .brand h1{margin:0;font-size:22px;color:var(--primary);letter-spacing:.2px;}
+  .brand p{margin:3px 0 0;font-size:12.5px;color:var(--muted);}
+  .flow{background:var(--surface-1);border-bottom:1px solid var(--border);}
+  .flow-inner{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 18px 2px;font-size:12.5px;color:var(--primary);}
+  .flow .step{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:5px 12px;color:var(--primary);font-size:12.5px;}
+  .flow .n{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--primary);color:#fff;font-size:11px;}
+  .flow-note{margin:0;padding:4px 18px 10px;color:var(--muted);font-size:12.5px;}
+  .flow b{font-weight:600;}
+  .flow span.sep{color:var(--border-strong);}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 0;}
+  .tab{font:inherit;font-size:14px;min-height:40px;padding:8px 16px;cursor:pointer;border-radius:999px;
+    background:var(--panel);color:var(--primary);border:1px solid var(--border-strong);}
+  .tab[aria-selected="true"]{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .tab:hover{background:var(--surface-1);}
+  .tabpanel{padding:12px 0 4px;}
+  [hidden]{display:none !important;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin:0 0 12px;}
+  .card h2{margin:0 0 8px;font-size:16px;color:var(--primary);}
+  h3{font-size:14px;margin:12px 0 6px;color:var(--primary);}
+  .hint{font-size:12.5px;color:var(--muted);margin:0 0 10px;}
+  fieldset.group{border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;margin:0 0 10px;background:var(--surface-2);}
+  fieldset.group legend{font-size:13px;font-weight:600;color:var(--primary);padding:0 5px;}
+  .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;}
+  .opt{display:flex;align-items:center;gap:7px;height:100%;min-height:38px;padding:6px 9px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .opt input{width:16px;height:16px;accent-color:var(--secondary);}
+  .opt:has(input:checked){border-color:var(--secondary);background:var(--surface-1);}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:10px 0;}
+  button{font:inherit;font-size:13.5px;min-height:40px;padding:8px 14px;border-radius:var(--radius-sm);cursor:pointer;
+    border:1px solid var(--border-strong);background:var(--panel);color:var(--primary);}
+  button.primary{background:var(--primary);border-color:var(--primary);color:#fff;}
+  button.primary:hover{background:#18492D;}
+  button:hover{background:var(--surface-1);}
+  button.tiny{min-height:32px;padding:5px 9px;font-size:12.5px;color:var(--gray-text);white-space:nowrap;}
+  button:focus-visible,.opt:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+  .chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;border:1px solid var(--border-strong);background:var(--panel);color:var(--secondary);}
+  .chip.ok{background:var(--surface-1);border-color:var(--secondary);color:var(--primary);}
+  .chip.pending{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber-text);}
+  .chip.low{background:var(--gray-bg);border-color:var(--border);color:var(--gray-text);}
+  .chip.demo{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber-text);font-weight:600;}
+  .missing{background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:5px;padding:1px 5px;font-size:11.5px;color:var(--amber-text);white-space:nowrap;}
+  .empty{color:var(--muted);font-size:13.5px;margin:6px 0;}
+  ul.plain,ol.plain{margin:5px 0;padding-left:20px;}
+  ul.plain li,ol.plain li{margin:3px 0;font-size:13.5px;}
+  .quote{border-left:3px solid var(--secondary);background:var(--surface-2);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:9px 12px;margin:8px 0;}
+  .quote p{margin:3px 0;font-size:13.5px;}
+  .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:12.5px;color:var(--muted);}
+  .field input,.field select,.field textarea{font:inherit;font-size:13.5px;min-height:40px;padding:7px 9px;width:100%;
+    border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--panel);color:var(--text);}
+  .field textarea{min-height:74px;resize:vertical;}
+  .field-span{grid-column:1 / -1;}
+  .field-group{display:flex;flex-direction:column;gap:6px;}
+  .field-group > .group-label{font-size:12.5px;color:var(--muted);}
+  .field-group .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
+  .field-group .pair .field label{font-size:12.5px;color:var(--muted);}
+  .unit-wrap{position:relative;display:block;}
+  .unit-wrap .unit{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--muted);pointer-events:none;}
+  .unit-wrap input{padding-right:38px;}
+  .table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel);}
+  table{border-collapse:collapse;width:100%;min-width:920px;font-size:13.5px;}
+  caption{caption-side:top;text-align:left;padding:8px 10px;color:var(--muted);font-size:12.5px;}
+  th,td{border:1px solid var(--border);padding:5px 7px;text-align:left;vertical-align:middle;}
+  th{background:var(--surface-1);color:var(--primary);font-weight:600;white-space:nowrap;font-size:12.5px;}
+  tr.grp th{background:var(--surface-2);font-size:12px;color:var(--secondary);text-align:center;font-weight:600;}
+  td.num{text-align:center;color:var(--muted);width:50px;}
+  td input,td select{font:inherit;font-size:13.5px;min-height:36px;padding:5px 7px;width:100%;border:1px solid var(--border);border-radius:5px;background:var(--panel);color:var(--text);}
+  #plot-table{table-layout:fixed;min-width:1000px;}
+  #plot-table th:nth-child(1){width:48px;}
+  #plot-table th:nth-child(2){width:140px;}
+  #plot-table th:nth-child(3){width:60px;}
+  #plot-table th:nth-child(4){width:110px;}
+  #plot-table th:nth-child(5){width:96px;}
+  #plot-table th:nth-child(6){width:104px;}
+  #plot-table th:nth-child(7){width:104px;}
+  #plot-table th:nth-child(8){width:92px;}
+  #plot-table th:nth-child(9){width:140px;}
+  #plot-table th:nth-child(10){width:86px;}
+  #plot-table td:last-child{white-space:nowrap;text-align:center;}
+  #plot-table td select{white-space:nowrap;}
+  details.fold{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);padding:7px 10px;margin:8px 0;}
+  details.fold summary{cursor:pointer;font-size:13px;color:var(--primary);font-weight:600;}
+  details.fold .body{margin-top:6px;font-size:13px;color:var(--muted);}
+  .report-sec{border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin:8px 0;background:var(--panel);}
+  .report-sec h4{margin:0 0 6px;color:var(--primary);font-size:13.5px;}
+  .tag{display:inline-block;font-size:10.5px;border-radius:999px;padding:1px 7px;margin-left:5px;vertical-align:1px;}
+  .tag.student{background:var(--surface-1);color:var(--primary);border:1px solid var(--secondary);}
+  .tag.ai{background:var(--gray-bg);color:var(--gray-text);border:1px solid var(--border);}
+  pre.buffer{margin:8px 0 0;border:1px dashed var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);
+    padding:9px;font-size:11.5px;max-height:140px;overflow:auto;white-space:pre-wrap;}
+  .notice{font-size:12.5px;color:var(--primary);min-height:18px;margin:6px 0 0;}
+  footer.statement{padding:6px 0 26px;font-size:12.5px;color:var(--primary);}
+  /* 背景线描枝叶装饰：仅出现在 1040px 内容区之外的空白；宽屏显示、窄屏隐藏；不参与交互 */
+  .deco{position:fixed;inset:0;z-index:1;pointer-events:none;user-select:none;overflow:hidden;transition:none;animation:none;}
+  .deco-defs{position:absolute;width:0;height:0;}
+  .deco .sp{position:absolute;display:block;color:#3C8A5B;}
+  .deco .sp path,.deco .sp use{fill:none;stroke:currentColor;stroke-opacity:.18;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;}
+  .deco .sp.faint path,.deco .sp.faint use{stroke-opacity:.12;}
+  .d-tl{top:206px;left:max(0px,calc(50vw - 730px));width:170px;height:230px;transform:rotate(-4deg);}
+  .d-bl{bottom:26px;left:max(0px,calc(50vw - 710px));width:150px;height:200px;transform:rotate(5deg);}
+  .d-tr{top:202px;right:max(0px,calc(50vw - 735px));width:175px;height:235px;transform:rotate(6deg);}
+  .d-br{bottom:34px;right:max(0px,calc(50vw - 705px));width:145px;height:195px;transform:rotate(-7deg);}
+  .d-title-l{top:54px;left:max(0px,calc(50vw - 670px));width:120px;height:110px;transform:rotate(-8deg);}
+  .d-title-r{top:50px;right:max(0px,calc(50vw - 678px));width:126px;height:112px;transform:rotate(9deg);}
+  .d-bottom{bottom:-6px;left:50%;width:460px;height:86px;transform:translateX(-50%);}
+  .proto .wrap,.wrap,.flow-inner,footer.statement{position:relative;z-index:2;}
+  @media (max-width:1099px){.deco{display:none;}}
+  /* 拍照识树入口：仅选图预览与引导，不做自动识别 */
+  .photo-entry{display:grid;grid-template-columns:1fr;gap:12px;border:1px solid var(--border);
+    border-radius:var(--radius-sm);background:var(--surface-2);padding:12px 14px;margin:0 0 12px;}
+  .photo-entry .entry-title{display:block;font-size:13.5px;font-weight:600;color:var(--primary);margin:0 0 6px;}
+  .photo-entry .pick-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;}
+  .photo-entry .file-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+  .photo-entry .thumb{width:72px;height:72px;object-fit:cover;border:1px solid var(--border-strong);
+    border-radius:8px;background:var(--panel);}
+  .photo-entry .entry-hint{margin:6px 0 0;}
+  .photo-demo{border-top:1px solid var(--border);padding-top:10px;}
+  .photo-demo p{margin:4px 0;}
+  @media (min-width:768px){
+    .photo-entry{grid-template-columns:minmax(0,1fr) minmax(0,300px);}
+    .photo-demo{border-top:none;border-left:1px solid var(--border);padding-top:0;padding-left:12px;}
+  }
+  @media (max-width:760px){.opts{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;}}
+  @media print{
+    .proto,.tabs,.btnrow,.flow,.no-print,.appbar-actions,#panel-2,.deco{display:none !important;}
+    body{background:#fff;} .wrap{max-width:none;padding:0;} .card{border:none;padding:0;}
+    .tabpanel[hidden]{display:block !important;}
+  }
+</style>
+</head>
+<body>
+<div class="deco" aria-hidden="true">
+  <svg class="deco-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="dLeaf"><path d="M0 0 C10 -26 30 -54 62 -74 C54 -44 30 -16 0 0 Z"/><path d="M0 0 C16 -22 38 -48 62 -74"/></g>
+      <g id="dSlim"><path d="M0 0 C8 -30 20 -58 34 -84 C30 -52 18 -24 0 0 Z"/><path d="M0 0 C12 -26 24 -54 34 -84"/></g>
+      <g id="dNeedle"><path d="M0 0 L-4 -30"/><path d="M0 0 L4 -32"/><path d="M0 0 L14 -28"/><path d="M0 0 L-14 -26"/><path d="M0 0 L22 -20"/></g>
+    </defs>
+  </svg>
+  <svg class="sp d-tl" viewBox="0 0 170 230" focusable="false" aria-hidden="true">
+    <path d="M132 228 C120 186 106 150 86 116 C72 92 56 68 38 44"/>
+    <use href="#dLeaf" transform="translate(86 116) rotate(-40) scale(1.05)"/>
+    <use href="#dLeaf" transform="translate(58 78) rotate(-22) scale(0.78)"/>
+    <use href="#dLeaf" transform="translate(106 152) rotate(-56) scale(0.9)"/>
+    <use href="#dSlim" transform="translate(70 96) rotate(24) scale(0.7)"/>
+    <use href="#dNeedle" transform="translate(38 44) rotate(-16) scale(1.05)"/>
+  </svg>
+  <svg class="sp d-tr" viewBox="0 0 175 235" focusable="false" aria-hidden="true">
+    <path d="M40 233 C56 190 74 152 94 118 C110 92 128 66 146 40"/>
+    <use href="#dLeaf" transform="translate(94 118) rotate(42) scale(1)"/>
+    <use href="#dLeaf" transform="translate(132 92) rotate(70) scale(0.7)"/>
+    <use href="#dSlim" transform="translate(74 158) rotate(64) scale(0.85)"/>
+    <use href="#dNeedle" transform="translate(118 82) rotate(18) scale(0.95)"/>
+    <use href="#dNeedle" transform="translate(146 40) rotate(-6) scale(1.1)"/>
+  </svg>
+  <svg class="sp d-bl" viewBox="0 0 150 200" focusable="false" aria-hidden="true">
+    <path d="M120 198 C108 164 92 132 70 104 C56 86 42 70 28 56"/>
+    <use href="#dSlim" transform="translate(70 104) rotate(-32) scale(0.9)"/>
+    <use href="#dSlim" transform="translate(96 136) rotate(48) scale(0.8)"/>
+    <use href="#dLeaf" transform="translate(46 76) rotate(-18) scale(0.7)"/>
+    <use href="#dNeedle" transform="translate(28 56) rotate(-12) scale(0.9)"/>
+  </svg>
+  <svg class="sp d-br" viewBox="0 0 145 195" focusable="false" aria-hidden="true">
+    <path d="M26 193 C40 160 56 130 78 104 C92 88 108 72 122 58"/>
+    <use href="#dNeedle" transform="translate(78 104) rotate(20) scale(0.95)"/>
+    <use href="#dSlim" transform="translate(60 128) rotate(70) scale(0.8)"/>
+    <use href="#dLeaf" transform="translate(104 78) rotate(56) scale(0.75)"/>
+    <use href="#dLeaf" transform="translate(122 58) rotate(30) scale(0.6)"/>
+  </svg>
+  <svg class="sp d-title-l" viewBox="0 0 120 110" focusable="false" aria-hidden="true">
+    <path d="M6 104 C26 88 48 72 72 60 C86 52 100 46 112 42"/>
+    <use href="#dLeaf" transform="translate(72 60) rotate(-38) scale(0.62)"/>
+    <use href="#dSlim" transform="translate(96 48) rotate(-16) scale(0.5)"/>
+  </svg>
+  <svg class="sp d-title-r" viewBox="0 0 126 112" focusable="false" aria-hidden="true">
+    <path d="M120 106 C100 90 80 76 58 64 C44 56 28 50 14 44"/>
+    <use href="#dNeedle" transform="translate(58 64) rotate(-24) scale(0.62)"/>
+    <use href="#dLeaf" transform="translate(34 54) rotate(-52) scale(0.55)"/>
+  </svg>
+  <svg class="sp d-bottom faint" viewBox="0 0 460 86" focusable="false" aria-hidden="true">
+    <path d="M6 80 C110 74 210 60 300 44 C360 33 410 22 452 12"/>
+    <use href="#dSlim" transform="translate(150 62) rotate(-30) scale(0.62)"/>
+    <use href="#dLeaf" transform="translate(250 50) rotate(-26) scale(0.5)"/>
+    <use href="#dSlim" transform="translate(350 30) rotate(-20) scale(0.55)"/>
+    <use href="#dNeedle" transform="translate(430 16) rotate(-8) scale(0.75)"/>
+  </svg>
+</div>
+
+<div class="proto">
+  <div class="wrap"><strong>功能演示原型，示例数据仅用于展示流程。</strong>规则来自本地知识库；数据仅在本地，刷新即重置。</div>
+</div>
+
+<header class="appbar">
+  <div class="wrap appbar-inner">
+    <div class="brand">
+      <h1>植无忧·树木识别与林业实训报告助手</h1>
+      <p>林业技术、园林技术专业野外实训：识别 → 调查 → 成文，一条闭环走完。</p>
+    </div>
+    <div class="appbar-actions">
+      <span class="chip demo" id="demo-chip" hidden>演示数据</span>
+      <button type="button" id="out-demo">查看演示示例</button>
+      <button type="button" id="out-clear-demo">清空示例</button>
+      <button type="button" class="primary" id="out-reset">重置全部</button>
+    </div>
+  </div>
+</header>
+
+<div class="flow">
+  <div class="wrap">
+    <div class="flow-inner">
+      <span class="step"><span class="n">1</span>识别：特征勾选 → 候选或树种待定</span><span class="sep">→</span>
+      <span class="step"><span class="n">2</span>调查：表头＋植株记录 → 规范成果表</span><span class="sep">→</span>
+      <span class="step"><span class="n">3</span>成文：七节报告初稿</span>
+    </div>
+    <p class="flow-note">第 3 步第三节取自第 1 步结论、第四节取自第 2 步数值。</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="tabs" role="tablist" aria-label="步骤切换">
+    <button type="button" class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" data-tab="1">特征辨析</button>
+    <button type="button" class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" data-tab="2">样地调查</button>
+    <button type="button" class="tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" data-tab="3">报告成文</button>
+  </div>
+
+  <!-- 模块一 -->
+  <section class="tabpanel" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+    <div class="card">
+      <h2>模块一　林木特征辅助辨析</h2>
+      <p class="hint">按知识库 12 种华南树种要点做排除式打分：命中 ≥3 项为高置信候选，2 项中低倾向，0–1 项只给「树种待定」。</p>
+      <div class="photo-entry" id="photo-entry">
+        <div class="photo-pick">
+          <span class="entry-title">拍照识树</span>
+          <div class="pick-row">
+            <button type="button" class="primary" id="photo-btn">上传叶片照片</button>
+            <input id="photo-input" type="file" accept="image/*" class="file-hidden" aria-label="选择叶片照片">
+            <img id="photo-thumb" class="thumb" alt="已选叶片照片缩略图" hidden>
+            <span class="hint" id="photo-name"></span>
+          </div>
+          <p class="hint entry-hint" id="photo-guide" hidden>请把这张照片直接发到对话框，植无忧会输出：识别结论、相似种排除表、置信度与补拍建议（以指导老师复核为准）</p>
+          <p class="hint">本页不做自动识别：只做选图预览与引导，识别由植无忧在对话中完成。</p>
+        </div>
+        <div class="photo-demo">
+          <span class="entry-title">已测识别结果示例</span>
+          <p><span class="chip pending">结论：树种待定</span></p>
+          <p class="hint">依据：单叶互生、锯齿缘、叶端长尾尖</p>
+          <p class="hint">相似种：樟树／阴香待现场比对</p>
+          <p class="hint">补拍建议：拍叶背、树皮、完整枝条</p>
+          <p class="hint">（示例卡片，不是本次上传照片的识别结果）</p>
+        </div>
+      </div>
+      <form id="feature-form">
+        <fieldset class="group"><legend>叶序</legend><div class="opts" data-group="arr">
+          <label class="opt"><input type="checkbox" value="arr:互生"> 叶互生</label>
+          <label class="opt"><input type="checkbox" value="arr:近对生"> 叶近对生</label>
+        </div></fieldset>
+        <fieldset class="group"><legend>叶形与叶型</legend><div class="opts" data-group="shape">
+          <label class="opt"><input type="checkbox" value="shape:单叶全缘"> 单叶全缘</label>
+          <label class="opt"><input type="checkbox" value="shape:单叶锯齿缘"> 单叶锯齿缘</label>
+          <label class="opt"><input type="checkbox" value="shape:掌状复叶"> 掌状复叶</label>
+          <label class="opt"><input type="checkbox" value="shape:羽状复叶"> 羽状复叶</label>
+          <label class="opt"><input type="checkbox" value="shape:针叶两针一束"> 针叶两针一束</label>
+          <label class="opt"><input type="checkbox" value="shape:条状硬叶"> 条状硬叶</label>
+          <label class="opt"><input type="checkbox" value="shape:镰刀状假叶"> 镰刀状假叶</label>
+          <label class="opt"><input type="checkbox" value="shape:叶端羊蹄裂"> 叶端羊蹄裂</label>
+        </div></fieldset>
+        <fieldset class="group"><legend>叶脉</legend><div class="opts" data-group="vein">
+          <label class="opt"><input type="checkbox" value="vein:离基三出脉"> 离基三出脉</label>
+          <label class="opt"><input type="checkbox" value="vein:羽状脉"> 羽状脉</label>
+          <label class="opt"><input type="checkbox" value="vein:复叶针叶无主脉鉴别"> 复叶、针叶无主脉鉴别</label>
+        </div></fieldset>
+        <fieldset class="group"><legend>树皮</legend><div class="opts" data-group="bark">
+          <label class="opt"><input type="checkbox" value="bark:深纵裂"> 深纵裂</label>
+          <label class="opt"><input type="checkbox" value="bark:较光滑"> 较光滑</label>
+          <label class="opt"><input type="checkbox" value="bark:鳞裂/条片剥落"> 鳞裂或条片剥落</label>
+          <label class="opt"><input type="checkbox" value="bark:粗皮刺"> 粗皮刺</label>
+        </div></fieldset>
+        <fieldset class="group"><legend>气味与花果</legend><div class="opts" data-group="scent">
+          <label class="opt"><input type="checkbox" value="scent:樟脑浓香"> 樟脑浓香</label>
+          <label class="opt"><input type="checkbox" value="scent:香气清淡"> 香气清淡</label>
+          <label class="opt"><input type="checkbox" value="scent:揉碎果香"> 揉碎果香</label>
+          <label class="opt"><input type="checkbox" value="scent:花大红色"> 花大、红色</label>
+          <label class="opt"><input type="checkbox" value="scent:金黄绒球小花"> 金黄绒球小花</label>
+          <label class="opt"><input type="checkbox" value="scent:隐头果"> 隐头果</label>
+        </div></fieldset>
+      </form>
+
+      <p class="hint">已勾选 <span id="m1-count">0</span> 项 <span class="chip" id="m1-state">等待勾选</span></p>
+      <div class="btnrow">
+        <button type="button" class="primary" id="m1-run">生成辨析结论</button>
+        <button type="button" id="m1-toreport">带入报告第三节</button>
+        <button type="button" id="m1-clear">清空勾选</button>
+      </div>
+      <div id="m1-result"><p class="empty">尚未勾选特征。请勾选现场可观察的特征后点击「生成辨析结论」。</p></div>
+
+      <details class="fold">
+        <summary>补拍建议（固定 4 项）</summary>
+        <div class="body">
+          <ol class="plain">
+            <li>主干树皮：距地面 1.3m 处，拍清颜色与裂纹。</li>
+            <li>同一枝条叶序：拍清叶片是互生还是近对生。</li>
+            <li>叶片正反面：拍清叶基形状、叶缘与叶脉类型。</li>
+            <li>花或果：若在花期或果期，优先补拍。</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 模块二 -->
+  <section class="tabpanel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+    <div class="card">
+      <h2>模块二　样地基本信息</h2>
+      <p class="hint">只提示填写口径；留空项在成果表与报告中显示「待补充」，系统不推算任何测量值。</p>
+      <div class="fields">
+        <div class="field"><label for="f-date">调查日期</label><input id="f-date" type="text" placeholder="照填实际日期"></div>
+        <div class="field"><label for="f-place">调查地点</label><input id="f-place" type="text" placeholder="校内样地名称（可附经纬度）"></div>
+        <div class="field"><label for="f-people">调查人/小组</label><input id="f-people" type="text" placeholder="如 园林2201班 第3组"></div>
+        <div class="field"><label for="f-weather">天气</label><input id="f-weather" type="text" placeholder="晴/阴/雨，并记大致气温"></div>
+        <div class="field"><label for="f-type">样地类型</label><input id="f-type" type="text" placeholder="校园绿化林、教学样地等"></div>
+        <div class="field"><label for="f-size">样地规格</label><input id="f-size" type="text" placeholder="如 10m×10m 方形样方"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>树种与植株记录</h2>
+      <p class="hint">胸径＝距地 1.3m 处周长÷π，保留 1 位小数；树高标注实测或目测。</p>
+      <div class="table-scroll">
+        <table id="plot-table">
+          <thead><tr>
+            <th scope="col">编号</th><th scope="col">树种中文名</th><th scope="col">株数</th>
+            <th scope="col">胸径DBH(cm)</th><th scope="col">树高(m)</th><th scope="col">实测/目测</th>
+            <th scope="col">冠幅(m)</th><th scope="col">生长势</th><th scope="col">备注</th><th scope="col">操作</th>
+          </tr></thead>
+          <tbody id="plot-body"></tbody>
+        </table>
+      </div>
+      <div class="btnrow">
+        <button type="button" id="m2-add">添加记录行</button>
+        <button type="button" class="primary" id="m2-run">生成规范成果表</button>
+        <button type="button" id="out-copy-table">复制调查表文本</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>规范成果表</h2>
+      <div id="m2-view"></div>
+    </div>
+  </section>
+
+  <!-- 模块三 -->
+  <section class="tabpanel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+    <div class="card">
+      <h2>模块三　实训报告初稿</h2>
+      <p class="hint">自动带入模块一辨析结论与模块二已填数据；未填写项保留「待补充」，未辨析树种写「树种待定(编号X)」。</p>
+      <div class="btnrow no-print">
+        <button type="button" class="primary" id="m3-run">生成报告初稿</button>
+        <button type="button" id="out-copy-report">复制报告文本</button>
+        <button type="button" id="out-print">打印/导出报告</button>
+      </div>
+      <p class="notice no-print" id="out-status" aria-live="polite"></p>
+
+      <div class="fields no-print">
+        <div class="field field-span"><label for="f-symptom">第五节　病虫害症状观察（只记客观症状）</label>
+          <textarea id="f-symptom" placeholder="如：干基见圆形蛀孔 2 处，孔口堆积木屑状虫粪；叶片卷曲有缺刻。只记症状，不写用药。"></textarea></div>
+        <div class="field-group field-span">
+          <span class="group-label">第七节　附录</span>
+          <div class="pair">
+            <div class="field"><label for="f-photos">（一）现场照片编号清单</label>
+              <textarea id="f-photos" placeholder="如：照片01—记录木1 主干；照片02—叶序特写"></textarea></div>
+            <div class="field"><label for="f-notes">（二）野外笔记</label>
+              <textarea id="f-notes" placeholder="野外笔记要点、存疑问题"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="m3-result"></div>
+      <pre class="buffer no-print" id="copy-buffer" tabindex="0" aria-label="待复制文本">（点击「复制报告文本」或「复制调查表文本」后，这里生成可选中的文本，按 Ctrl+C 复制。）</pre>
+    </div>
+  </section>
+</div>
+
+<footer class="statement">
+  <div class="wrap">
+    本结果为实训参考，正式成果以指导老师和专业鉴定为准。识别与测量数据以现场记录和指导老师复核为准。<br>依据文件：00_知识库使用规则与回答边界.md、01_样地调查表字段与填报说明.md、02_实训报告模板与结构.md、03_华南常见树种识别要点表.md、04_常见病虫害简明识别表.md
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  function createMemoryStore(initial) {
+    var state = JSON.parse(JSON.stringify(initial));
+    return {
+      get: function () { return state; },
+      patch: function (p) { Object.keys(p).forEach(function (k) { state[k] = p[k]; }); return state; },
+      reset: function () { state = JSON.parse(JSON.stringify(initial)); return state; }
+    };
+  }
+  var store = createMemoryStore({
+    header: { date: '', place: '', people: '', weather: '', type: '', size: '' },
+    rows: [{ name: '', count: '', dbh: '', height: '', mode: '', crown: '', vigor: '', note: '' }],
+    features: {}, module1Result: null, reportSection3: null,
+    symptom: '', photos: '', notes: ''
+  });
+
+  var MISSING = '<span class="missing">待补充</span>';
+  var $ = function (id) { return document.getElementById(id); };
+
+  var SPECIES = [
+    { name: '樟树', features: { 'arr:互生': '叶互生', 'shape:单叶全缘': '叶革质、椭圆状卵形、全缘', 'vein:离基三出脉': '离基三出脉，基部三条主脉明显', 'scent:樟脑浓香': '揉搓叶片有明显樟脑香气', 'bark:深纵裂': '树皮纵裂、灰褐色' },
+      similar: [{ name: '阴香', diff: '阴香叶近对生、揉碎香气清淡、树皮较光滑' }] },
+    { name: '阴香', features: { 'arr:近对生': '叶近对生', 'shape:单叶全缘': '叶革质、全缘', 'vein:离基三出脉': '离基三出脉', 'scent:香气清淡': '揉碎香气清淡', 'bark:较光滑': '树皮灰褐、较光滑' },
+      similar: [{ name: '樟树', diff: '樟树叶互生、樟脑香气浓、树皮深纵裂' }] },
+    { name: '小叶榕', features: { 'shape:单叶全缘': '叶小、革质、椭圆形、全缘', 'scent:隐头果': '隐头果成对腋生、熟时红色' },
+      similar: [{ name: '垂叶榕', diff: '垂叶榕枝条柔软下垂、叶先端细长尾尖' }] },
+    { name: '垂叶榕', features: { 'shape:单叶全缘': '叶薄革质、卵形至卵状椭圆形、全缘', 'scent:隐头果': '具隐头果（榕属特征）' },
+      similar: [{ name: '小叶榕', diff: '小叶榕枝不下垂、叶更厚小' }] },
+    { name: '木棉', features: { 'shape:掌状复叶': '掌状复叶、小叶 5–7 片', 'scent:花大红色': '花大、红色（花期冬春）', 'bark:粗皮刺': '幼树树干常有粗圆锥状皮刺' },
+      similar: [{ name: '—', diff: '花期易认；落叶期凭粗刺树干与掌状叶痕判断' }] },
+    { name: '马尾松', features: { 'shape:针叶两针一束': '针叶两针一束、细长柔软、常下垂', 'bark:鳞裂/条片剥落': '树皮红褐色不规则鳞裂' },
+      similar: [{ name: '湿地松', diff: '湿地松针叶两针与三针并存、较粗硬' }] },
+    { name: '杉木', features: { 'shape:条状硬叶': '叶条状披针形、硬、先端刺状、螺旋状排列', 'bark:鳞裂/条片剥落': '树皮长条片状剥落、内皮淡红' },
+      similar: [{ name: '松类', diff: '杉木叶片为扁平条状，不是针束' }] },
+    { name: '台湾相思', features: { 'shape:镰刀状假叶': '无真正复叶，叶状柄呈镰刀状线形、革质', 'scent:金黄绒球小花': '花小、金黄色绒球状' },
+      similar: [{ name: '—', diff: '花期金黄绒球易认；无花时按镰刀状假叶识别' }] },
+    { name: '芒果', features: { 'shape:单叶全缘': '叶革质、长椭圆披针形、全缘', 'scent:揉碎果香': '揉碎具特殊果香' },
+      similar: [{ name: '扁桃', diff: '扁桃叶形与果形略异，果期分辨' }] },
+    { name: '荔枝', features: { 'shape:羽状复叶': '羽状复叶、小叶通常 2–4 对、革质' },
+      similar: [{ name: '龙眼', diff: '龙眼小叶对数更多、薄而亮、果皮平滑淡黄褐' }] },
+    { name: '龙眼', features: { 'shape:羽状复叶': '羽状复叶、小叶多对、薄革质' },
+      similar: [{ name: '荔枝', diff: '荔枝小叶少对、革质厚、果皮有瘤状突起' }] },
+    { name: '红花羊蹄甲', features: { 'shape:叶端羊蹄裂': '叶顶端深裂成两半、形似羊蹄' },
+      similar: [{ name: '白花羊蹄甲 / 宫粉羊蹄甲', diff: '按花色与叶裂深浅区分' }] }
+  ];
+  function groupOf(k) { return k.split(':')[0]; }
+
+  function evaluate(picked) {
+    var groupPick = {};
+    picked.forEach(function (k) { groupPick[groupOf(k)] = k; });
+    var results = SPECIES.map(function (sp) {
+      var eliminations = [];
+      Object.keys(sp.features).forEach(function (key) {
+        var chosen = groupPick[groupOf(key)];
+        if (chosen && chosen !== key) { eliminations.push('已勾选「' + chosen.split(':')[1] + '」，与该树种要点「' + sp.features[key] + '」不符'); }
+      });
+      var hits = [];
+      if (!eliminations.length) {
+        Object.keys(sp.features).forEach(function (key) { if (picked.indexOf(key) !== -1) { hits.push(sp.features[key]); } });
+      }
+      return { name: sp.name, hits: hits, similar: sp.similar, eliminations: eliminations };
+    });
+    var maxHits = 0;
+    results.forEach(function (r) { if (!r.eliminations.length && r.hits.length > maxHits) { maxHits = r.hits.length; } });
+    return { maxHits: maxHits, results: results };
+  }
+  function levelOf(n) { return n >= 3 ? { label: '高置信候选', cls: 'ok' } : (n === 2 ? { label: '中低倾向', cls: 'pending' } : { label: '低置信', cls: 'low' }); }
+
+  function switchTab(id) {
+    ['1', '2', '3'].forEach(function (t) {
+      var on = t === id;
+      $('tab-' + t).setAttribute('aria-selected', on ? 'true' : 'false');
+      $('panel-' + t).hidden = !on;
+    });
+  }
+  document.querySelector('.tabs').addEventListener('click', function (e) {
+    var t = e.target.closest('.tab');
+    if (t) { switchTab(t.getAttribute('data-tab')); }
+  });
+
+  /* ---------- 模块一 ---------- */
+  var form = $('feature-form');
+  form.addEventListener('change', function () {
+    var picked = {};
+    Array.prototype.forEach.call(form.querySelectorAll('input[type=checkbox]'), function (b) { if (b.checked) { picked[b.value] = true; } });
+    store.patch({ features: picked });
+    $('m1-count').textContent = String(Object.keys(picked).length);
+  });
+
+  function listHtml(items, tag) {
+    var label = tag ? '<span class="tag ' + tag + '">' + (tag === 'student' ? '学生实测' : 'AI整理') + '</span>' : '';
+    return '<ul class="plain">' + items.map(function (t) { return '<li>' + t + label + '</li>'; }).join('') + '</ul>';
+  }
+  function renderM1Empty() {
+    $('m1-result').innerHTML = '<p class="empty">尚未勾选特征。请勾选现场可观察的特征后点击「生成辨析结论」。</p>';
+    $('m1-state').textContent = '等待勾选'; $('m1-state').className = 'chip';
+  }
+
+  function runM1() {
+    var picked = Object.keys(store.get().features);
+    if (!picked.length) { store.patch({ module1Result: null, reportSection3: null }); renderM1Empty(); return; }
+    var res = evaluate(picked);
+    var observed = picked.map(function (k) { return k.split(':')[1]; });
+    if (res.maxHits <= 1) {
+      $('m1-result').innerHTML = '<h3>识别结论：树种待定 <span class="chip pending">精简输出</span></h3>' +
+        '<p class="hint">已勾选特征不足以在知识库范围内定名，不给出候选名；补充这些特征后可再提交比对。</p>' +
+        '<div class="quote"><p><strong>已观察到的形态特征</strong></p>' + listHtml(observed, 'student') + '</div>';
+      $('m1-state').textContent = '树种待定'; $('m1-state').className = 'chip pending';
+      store.patch({ module1Result: { kind: 'pending', observed: observed }, reportSection3: { kind: 'pending', observed: observed } });
+      return;
+    }
+    var candidates = res.results.filter(function (r) { return !r.eliminations.length && r.hits.length >= 2; })
+      .sort(function (a, b) { return b.hits.length - a.hits.length; });
+    var excluded = res.results.filter(function (r) { return r.eliminations.length; }).slice(0, 3);
+    var html = '<h3>识别结论：候选 ' + candidates.length + ' 个</h3>';
+    candidates.forEach(function (c, i) {
+      var lv = levelOf(c.hits.length);
+      html += '<div class="quote"><p><strong>' + (i + 1) + '. ' + c.name + '</strong> <span class="chip ' + lv.cls + '">' + lv.label + '　命中 ' + c.hits.length + ' 项</span></p>' +
+        '<p class="hint">形态识别依据</p>' + listHtml(c.hits, 'ai') +
+        (c.similar.length ? '<p class="hint">相似易混种辨析</p>' + listHtml(c.similar.map(function (x) { return x.name + '：' + x.diff; }), 'ai') : '') + '</div>';
+    });
+    html += '<details class="fold"><summary>被排除的相似易混种及理由（' + excluded.length + ' 项）</summary><div class="body">' +
+      (excluded.length ? listHtml(excluded.map(function (r) { return r.name + '：' + r.eliminations[0]; })) : '<p>本次勾选未触发排除条件。</p>') +
+      '</div></details>';
+    $('m1-result').innerHTML = html;
+    $('m1-state').textContent = '已给出候选'; $('m1-state').className = 'chip ok';
+    store.patch({ module1Result: { kind: 'matched', candidates: candidates, excluded: excluded }, reportSection3: { kind: 'matched', candidates: candidates, excluded: excluded } });
+  }
+  $('m1-run').addEventListener('click', runM1);
+  $('m1-clear').addEventListener('click', function () {
+    Array.prototype.forEach.call(form.querySelectorAll('input[type=checkbox]'), function (b) { b.checked = false; });
+    store.patch({ features: {}, module1Result: null });
+    $('m1-count').textContent = '0'; renderM1Empty();
+  });
+  $('m1-toreport').addEventListener('click', function () {
+    var r = store.get().module1Result;
+    if (!r) { setStatus('还没有辨析结论，请先点击「生成辨析结论」。'); return; }
+    store.patch({ reportSection3: r });
+    switchTab('3'); renderReport();
+    setStatus('辨析结论已带入报告第三节。');
+  });
+
+  /* ---------- 拍照识树：选图预览与引导（不做自动识别） ---------- */
+  var photoInput = $('photo-input'), photoThumb = $('photo-thumb'), photoGuide = $('photo-guide'), photoName = $('photo-name');
+  $('photo-btn').addEventListener('click', function () { photoInput.click(); });
+  photoInput.addEventListener('change', function () {
+    var file = photoInput.files && photoInput.files[0];
+    if (!file) { return; }
+    if (photoThumb.dataset.url) { URL.revokeObjectURL(photoThumb.dataset.url); }
+    var url = URL.createObjectURL(file);
+    photoThumb.src = url;
+    photoThumb.dataset.url = url;
+    photoThumb.hidden = false;
+    photoName.textContent = file.name + '（约 ' + Math.max(1, Math.round(file.size / 1024)) + ' KB）';
+    photoGuide.hidden = false;
+  });
+
+  /* ---------- 模块二 ---------- */
+  var plotBody = $('plot-body');
+  function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  function rowHtml(v) {
+    v = v || {};
+    return '<td class="num"></td>' +
+      '<td><input class="c-name" type="text" value="' + esc(v.name) + '" placeholder="树种名，不确定可留空"></td>' +
+      '<td><input class="c-count" type="text" value="' + esc(v.count) + '" placeholder="株数"></td>' +
+      '<td><span class="unit-wrap"><input class="c-dbh" type="text" value="' + esc(v.dbh) + '" placeholder="周长÷π"><span class="unit">cm</span></span></td>' +
+      '<td><span class="unit-wrap"><input class="c-height" type="text" value="' + esc(v.height) + '" placeholder="读数"><span class="unit">m</span></span></td>' +
+      '<td><select class="c-mode"><option value="">请选择</option><option value="实测">实测</option><option value="目测">目测</option></select></td>' +
+      '<td><input class="c-crown" type="text" value="' + esc(v.crown) + '" placeholder="4.2×3.6"></td>' +
+      '<td><select class="c-vigor"><option value="">请选择</option><option value="好">好</option><option value="中">中</option><option value="差">差</option></select></td>' +
+      '<td><input class="c-note" type="text" value="' + esc(v.note) + '" placeholder="现场观察"></td>' +
+      '<td><button type="button" class="row-del tiny" aria-label="删除本行">删除</button></td>';
+  }
+  function renumber() {
+    Array.prototype.forEach.call(plotBody.children, function (tr, i) {
+      tr.children[0].textContent = String(i + 1);
+      tr.querySelector('.row-del').setAttribute('aria-label', '删除第 ' + (i + 1) + ' 行');
+    });
+  }
+  function addRow(values, silent) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = rowHtml(values);
+    plotBody.appendChild(tr);
+    if (values) { if (values.mode) { tr.querySelector('.c-mode').value = values.mode; } if (values.vigor) { tr.querySelector('.c-vigor').value = values.vigor; } }
+    renumber();
+    if (!silent) { syncRows(); }
+    return tr;
+  }
+  function readRows() {
+    return Array.prototype.map.call(plotBody.children, function (tr) {
+      return { name: tr.querySelector('.c-name').value, count: tr.querySelector('.c-count').value, dbh: tr.querySelector('.c-dbh').value,
+        height: tr.querySelector('.c-height').value, mode: tr.querySelector('.c-mode').value, crown: tr.querySelector('.c-crown').value,
+        vigor: tr.querySelector('.c-vigor').value, note: tr.querySelector('.c-note').value };
+    });
+  }
+  function syncRows() { store.patch({ rows: readRows() }); }
+  plotBody.addEventListener('input', syncRows);
+  plotBody.addEventListener('change', syncRows);
+  plotBody.addEventListener('click', function (e) {
+    var btn = e.target.closest('.row-del');
+    if (!btn) { return; }
+    var tr = btn.closest('tr');
+    if (tr) { tr.parentNode.removeChild(tr); }
+    if (!plotBody.children.length) { addRow(null, true); }
+    renumber(); syncRows();
+  });
+  $('m2-add').addEventListener('click', function () { addRow(null, true); });
+
+  var HEAD_FIELDS = [['f-date', 'date', '调查日期'], ['f-place', 'place', '调查地点'], ['f-people', 'people', '调查人/小组'], ['f-weather', 'weather', '天气'], ['f-type', 'type', '样地类型'], ['f-size', 'size', '样地规格']];
+  function readHeader() { var out = {}; HEAD_FIELDS.forEach(function (f) { out[f[1]] = $(f[0]).value; }); return out; }
+  HEAD_FIELDS.forEach(function (f) { $(f[0]).addEventListener('input', function () { store.patch({ header: readHeader() }); }); });
+  function cell(v) { var t = String(v == null ? '' : v).trim(); return t ? esc(t) : MISSING; }
+
+  function plantRows(rows, withScientific) {
+    return rows.map(function (r, i) {
+      var name = String(r.name || '').trim() ? esc(r.name) : '<span class="missing">树种待定(编号' + (i + 1) + ')</span>';
+      var base = [String(i + 1), name];
+      if (withScientific) { base.push('参考·待核<span class="tag ai">AI整理</span>'); }
+      return base.concat([cell(r.count), cell(r.dbh), cell(r.height), cell(r.mode), cell(r.crown), cell(r.vigor), cell(r.note)]);
+    });
+  }
+  function missingList(header, rows) {
+    var out = [];
+    var labels = { date: '调查日期', place: '调查地点', people: '调查人/小组', weather: '天气', type: '样地类型', size: '样地规格' };
+    Object.keys(labels).forEach(function (k) { if (!String(header[k] || '').trim()) { out.push('表头：' + labels[k]); } });
+    rows.forEach(function (r, i) {
+      [['name', '树种中文名'], ['count', '株数'], ['dbh', '胸径 DBH'], ['height', '树高'], ['mode', '实测/目测'], ['crown', '冠幅'], ['vigor', '生长势']].forEach(function (c) {
+        if (!String(r[c[0]] || '').trim()) { out.push('第 ' + (i + 1) + ' 行：' + c[1]); }
+      });
+    });
+    return out;
+  }
+
+  function renderM2() {
+    syncRows();
+    var header = readHeader();
+    var rows = readRows();
+    var summary = '<p class="hint">调查日期 ' + cell(header.date) + '　地点 ' + cell(header.place) + '　调查人/小组 ' + cell(header.people) + '　天气 ' + cell(header.weather) + '　样地类型 ' + cell(header.type) + '　样地规格 ' + cell(header.size) + '</p>';
+    var heads = ['编号', '树种中文名', '学名', '株数', '胸径DBH(cm)', '树高(m)', '实测/目测', '冠幅(m)', '生长势', '备注'];
+    var html = summary + '<div class="table-scroll"><table><caption>规范成果表：数值列为学生实测，学名为 AI 整理</caption>' +
+      '<thead><tr class="grp"><th colspan="2">学生实测</th><th>AI整理</th><th colspan="7">学生实测</th></tr><tr>';
+    heads.forEach(function (h) { html += '<th scope="col">' + h + '</th>'; });
+    html += '</tr></thead><tbody>';
+    plantRows(rows, true).forEach(function (r) {
+      html += '<tr>';
+      r.forEach(function (c, i) { html += '<td' + (i === 0 ? ' class="num"' : '') + '>' + c + '</td>'; });
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+    var miss = missingList(header, rows);
+    html += '<details class="fold"><summary>共 ' + miss.length + ' 项待补充（点开看明细）</summary><div class="body">' +
+      (miss.length ? listHtml(miss) : '<p>当前无空缺字段。</p>') + '</div></details>';
+    html += '<details class="fold"><summary>整理规则</summary><div class="body">' + listHtml([
+      '实测数值只来自学生填写，未填写的一律标注「待补充」，不推算、不估算。',
+      '不确定树种写「树种待定(编号X)」。',
+      '学名统一标注「参考·待核」（本机知识库未收录学名）。'
+    ]) + '</div></details>';
+    $('m2-view').innerHTML = html;
+    store.patch({ header: header, rows: rows });
+  }
+  $('m2-run').addEventListener('click', renderM2);
+
+  /* ---------- 报告 ---------- */
+  function tableHtml(headers, rows) {
+    var html = '<div class="table-scroll"><table><thead><tr>';
+    headers.forEach(function (h) { html += '<th scope="col">' + h + '</th>'; });
+    html += '</tr></thead><tbody>';
+    rows.forEach(function (r) {
+      html += '<tr>';
+      r.forEach(function (c, i) { html += '<td' + (i === 0 ? ' class="num"' : '') + '>' + c + '</td>'; });
+      html += '</tr>';
+    });
+    return html + '</tbody></table></div>';
+  }
+  function treeList(rows) {
+    if (!rows.length) { return [MISSING]; }
+    return rows.map(function (r, i) {
+      return String(r.name || '').trim() ? (i + 1) + '. ' + esc(r.name) + '（现场可定名）' : (i + 1) + '. <span class="missing">树种待定(编号' + (i + 1) + ')</span>';
+    });
+  }
+  function determined(rows) { var l = rows.map(function (r) { return String(r.name || '').trim(); }).filter(Boolean); return l.length ? l.map(esc) : ['（暂无）']; }
+  function undetermined(rows) {
+    var l = [];
+    rows.forEach(function (r, i) { if (!String(r.name || '').trim()) { l.push('<span class="missing">树种待定(编号' + (i + 1) + ')</span>'); } });
+    return l.length ? l : ['（无）'];
+  }
+
+  function buildReport() {
+    var s = store.get(), header = readHeader(), rows = readRows();
+    var sections = [];
+    sections.push({ title: '一、调查目的、时间与地点', blocks: [
+      { kind: 'ul', tag: 'ai', items: ['调查目的：练习树种识别、样地调查记录与规范报告撰写。'] },
+      { kind: 'ul', tag: 'student', items: ['调查时间：' + cell(header.date), '调查地点：' + cell(header.place), '调查人/小组：' + cell(header.people), '天气：' + cell(header.weather)] }
+    ] });
+    sections.push({ title: '二、调查方法与样地概况', blocks: [
+      { kind: 'ul', tag: 'ai', items: ['调查方法：现场观察识别＋样地测量（胸径、树高、冠幅等）＋拍照取证。'] },
+      { kind: 'ul', tag: 'student', items: ['样地类型：' + cell(header.type), '样地规格：' + cell(header.size), '生境概况（坡向、坡度、土壤与覆盖）：' + MISSING] }
+    ] });
+    var m1 = s.reportSection3, sec3 = [];
+    if (!m1) { sec3.push({ kind: 'p', tag: 'ai', text: '尚未进行特征辨析：请先在「特征辨析」生成结论并点击「带入报告第三节」。' }); }
+    else if (m1.kind === 'pending') { sec3.push({ kind: 'quote', tag: 'ai', title: '识别结论：树种待定', items: m1.observed, note: '补充这些特征后可再提交比对。' }); }
+    else {
+      m1.candidates.forEach(function (c) { sec3.push({ kind: 'quote', tag: 'ai', title: c.name + '（' + levelOf(c.hits.length).label + '，命中 ' + c.hits.length + ' 项）', items: c.hits, similar: c.similar }); });
+      if (m1.excluded && m1.excluded.length) { sec3.push({ kind: 'ul', tag: 'ai', title: '被排除的相似易混种及理由', items: m1.excluded.map(function (r) { return r.name + '：' + r.eliminations[0]; }) }); }
+    }
+    sec3.push({ kind: 'ul', tag: 'student', title: '现场可定名与待定树种', items: treeList(rows) });
+    sections.push({ title: '三、树种组成与识别依据', blocks: sec3 });
+    sections.push({ title: '四、样地测量数据表', blocks: [
+      { kind: 'table', tag: 'student', headers: ['记录木编号', '树种', '株数', '胸径cm', '树高m', '实测/目测', '冠幅m', '生长势', '备注'], rows: plantRows(rows, false) }
+    ] });
+    sections.push({ title: '五、生境与病虫害观察', blocks: [
+      { kind: 'ul', tag: 'student', items: ['病虫害症状观察：' + (String(s.symptom || '').trim() ? esc(s.symptom) : MISSING)] },
+      { kind: 'ul', tag: 'ai', items: ['生境：坡向、坡度、土壤与覆盖' + MISSING] },
+      { kind: 'ul', tag: 'ai', items: ['安全处置方向：修剪清除虫枝、清除虫源、保持通风、咨询指导老师或植保人员。'] }
+    ] });
+    sections.push({ title: '六、结论与待核实问题', blocks: [
+      { kind: 'ul', tag: 'ai', title: '确定树种', items: determined(rows) },
+      { kind: 'ul', tag: 'ai', title: '待定树种', items: undetermined(rows) },
+      { kind: 'ul', tag: 'ai', items: ['待核实问题：待定树种、未填写的测量项（见第四节「待补充」）、需老师确认的判断。'] }
+    ] });
+    sections.push({ title: '七、附录', blocks: [
+      { kind: 'ul', tag: 'student', items: ['现场照片编号清单：' + (String(s.photos || '').trim() ? esc(s.photos) : MISSING), '野外笔记备注：' + (String(s.notes || '').trim() ? esc(s.notes) : MISSING)] }
+    ] });
+    return sections;
+  }
+
+  function strip(t) { return String(t).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>'); }
+  function blockHtml(b) {
+    var tag = '<span class="tag ' + (b.tag === 'student' ? 'student' : 'ai') + '">' + (b.tag === 'student' ? '学生实测' : 'AI整理') + '</span>';
+    var out = '';
+    if (b.title) { out += '<p class="hint">' + b.title + tag + '</p>'; }
+    if (b.kind === 'ul') { out += '<ul class="plain">' + b.items.map(function (t) { return '<li>' + t + tag + '</li>'; }).join('') + '</ul>'; }
+    else if (b.kind === 'p') { out += '<p>' + b.text + tag + '</p>'; }
+    else if (b.kind === 'table') { out += tableHtml(b.headers, b.rows); }
+    else if (b.kind === 'quote') {
+      out += '<div class="quote"><p><strong>' + b.title + '</strong>' + tag + '</p>';
+      if (b.items && b.items.length) { out += '<ul class="plain">' + b.items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'; }
+      if (b.similar && b.similar.length) { out += '<p class="hint">相似易混种辨析</p><ul class="plain">' + b.similar.map(function (x) { return '<li>' + x.name + '：' + x.diff + '</li>'; }).join('') + '</ul>'; }
+      if (b.note) { out += '<p class="hint">' + b.note + '</p>'; }
+      out += '</div>';
+    }
+    return out;
+  }
+  function reportHtml() {
+    var html = '';
+    buildReport().forEach(function (sec) {
+      html += '<div class="report-sec"><h4>' + sec.title + '</h4>';
+      sec.blocks.forEach(function (b) { html += blockHtml(b); });
+      html += '</div>';
+    });
+    return html;
+  }
+  function reportText() {
+    var lines = ['校园样地树种识别与调查实训报告（初稿）', ''];
+    buildReport().forEach(function (sec) {
+      lines.push(sec.title);
+      sec.blocks.forEach(function (b) {
+        var tag = b.tag === 'student' ? '【学生实测】' : '【AI整理】';
+        if (b.title) { lines.push('  ' + strip(b.title) + tag); }
+        if (b.kind === 'ul') { b.items.forEach(function (t) { lines.push('  - ' + strip(t) + tag); }); }
+        else if (b.kind === 'p') { lines.push('  ' + strip(b.text) + tag); }
+        else if (b.kind === 'quote') {
+          lines.push('  ' + strip(b.title) + tag);
+          (b.items || []).forEach(function (t) { lines.push('    - ' + strip(t)); });
+          if (b.similar) { b.similar.forEach(function (x) { lines.push('    - ' + x.name + '：' + x.diff); }); }
+          if (b.note) { lines.push('    ' + strip(b.note)); }
+        } else if (b.kind === 'table') {
+          lines.push('  ' + b.headers.join(' | '));
+          b.rows.forEach(function (r) { lines.push('  ' + r.map(strip).join(' | ')); });
+        }
+      });
+      lines.push('');
+    });
+    lines.push('本结果为实训参考，正式成果以指导老师和专业鉴定为准。');
+    return lines.join('\n');
+  }
+  function csvText() {
+    var header = readHeader(), rows = readRows();
+    var q = function (v) { return '"' + strip(v).replace(/"/g, '""') + '"'; };
+    var labels = ['调查日期', '调查地点', '调查人/小组', '天气', '样地类型', '样地规格'], keys = ['date', 'place', 'people', 'weather', 'type', 'size'];
+    var out = ['字段,内容'];
+    labels.forEach(function (l, i) { out.push(q(l) + ',' + q(String(header[keys[i]] || '').trim() || '待补充')); });
+    out.push('');
+    out.push(['编号', '树种中文名', '学名', '株数', '胸径DBH(cm)', '树高(m)', '实测/目测', '冠幅(m)', '生长势', '备注'].map(q).join(','));
+    rows.forEach(function (r, i) {
+      out.push([String(i + 1), String(r.name || '').trim() || '树种待定(编号' + (i + 1) + ')', '参考·待核',
+        String(r.count || '').trim() || '待补充', String(r.dbh || '').trim() || '待补充', String(r.height || '').trim() || '待补充',
+        String(r.mode || '').trim() || '待补充', String(r.crown || '').trim() || '待补充', String(r.vigor || '').trim() || '待补充',
+        String(r.note || '').trim() || '待补充'].map(q).join(','));
+    });
+    return out.join('\n');
+  }
+  function renderReport() { $('m3-result').innerHTML = reportHtml(); }
+  function setStatus(m) { $('out-status').textContent = m || ''; }
+
+  $('m3-run').addEventListener('click', function () { syncRows(); renderReport(); setStatus('已按当前填写与辨析状态生成报告初稿。'); });
+  [['f-symptom', 'symptom'], ['f-photos', 'photos'], ['f-notes', 'notes']].forEach(function (p) {
+    $(p[0]).addEventListener('input', function () { var patch = {}; patch[p[1]] = $(p[0]).value; store.patch(patch); renderReport(); });
+  });
+  function selectBuffer(text, label) {
+    var buf = $('copy-buffer');
+    buf.textContent = text;
+    var sel = window.getSelection(), range = document.createRange();
+    range.selectNodeContents(buf); sel.removeAllRanges(); sel.addRange(range); buf.focus();
+    setStatus(label + '已生成并自动选中，请按 Ctrl+C 复制。');
+  }
+  $('out-copy-report').addEventListener('click', function () { syncRows(); selectBuffer(reportText(), '报告文本'); });
+  $('out-copy-table').addEventListener('click', function () { syncRows(); selectBuffer(csvText(), '调查表文本'); });
+
+  function clearForm() {
+    store.reset();
+    Array.prototype.forEach.call(form.querySelectorAll('input[type=checkbox]'), function (b) { b.checked = false; });
+    HEAD_FIELDS.forEach(function (f) { $(f[0]).value = ''; });
+    ['f-symptom', 'f-photos', 'f-notes'].forEach(function (id) { $(id).value = ''; });
+    plotBody.innerHTML = ''; addRow(null, true);
+    $('m1-count').textContent = '0';
+    $('copy-buffer').textContent = '（点击「复制报告文本」或「复制调查表文本」后，这里生成可选中的文本，按 Ctrl+C 复制。）';
+    $('demo-chip').hidden = true;
+    if (photoThumb.dataset.url) { URL.revokeObjectURL(photoThumb.dataset.url); delete photoThumb.dataset.url; }
+    photoThumb.hidden = true; photoThumb.removeAttribute('src'); photoName.textContent = ''; photoGuide.hidden = true;
+    if (photoInput.value) { photoInput.value = ''; }
+    renderM1Empty(); renderM2(); renderReport(); setStatus('');
+  }
+  $('out-reset').addEventListener('click', function () { clearForm(); switchTab('1'); setStatus('已重置为空白（数据仅在本地内存）。'); });
+
+  /* ---------- 打印与演示示例 ---------- */
+  $('out-print').addEventListener('click', function () {
+    syncRows(); renderReport(); switchTab('3');
+    setStatus('已切换到报告视图并调用打印；若被沙箱拦截，请用浏览器菜单打印。');
+    try { window.print(); } catch (err) { setStatus('当前环境未允许直接打印，请使用浏览器菜单打印。'); }
+  });
+
+  $('out-clear-demo').addEventListener('click', function () {
+    clearForm();
+    setStatus('已清空示例数据，恢复空白。');
+  });
+
+  $('out-demo').addEventListener('click', function () {
+    var demoHeader = { 'f-date': '2026-11-04（演示）', 'f-place': '校园后山教学样地（演示）', 'f-people': '园林2201班 第3组（演示）', 'f-weather': '晴，约 26℃（演示）', 'f-type': '教学样地（演示）', 'f-size': '20m×20m 方形样方（演示）' };
+    Object.keys(demoHeader).forEach(function (id) { $(id).value = demoHeader[id]; });
+    var demoRows = [
+      { name: '樟树（演示）', count: '8', dbh: '18.4', height: '9.5', mode: '实测', crown: '6.2×5.4', vigor: '好', note: '干基见虫孔（演示）' },
+      { name: '台湾相思（演示）', count: '3', dbh: '', height: '', mode: '目测', crown: '', vigor: '中', note: '伴生树种（演示）' }
+    ];
+    plotBody.innerHTML = '';
+    demoRows.forEach(function (r) { addRow(r, true); });
+    $('f-symptom').value = '樟树记录木 1 于干基 0.4m 处见圆形蛀孔 2 处，孔口堆积木屑状虫粪；部分叶片卷曲、有缺刻。（演示记录，只记症状）';
+    $('f-photos').value = '照片01—记录木1 樟树主干蛀孔；照片02—枝条叶序特写；照片03—叶片正反面。（演示）';
+    $('f-notes').value = '样地西南角排水沟旁落叶层较厚；胸径待逐株补测。（演示）';
+    var picked = { 'arr:互生': true, 'shape:单叶全缘': true, 'vein:离基三出脉': true, 'scent:樟脑浓香': true, 'bark:深纵裂': true };
+    Array.prototype.forEach.call(form.querySelectorAll('input[type=checkbox]'), function (b) { b.checked = !!picked[b.value]; });
+    $('m1-count').textContent = String(Object.keys(picked).length);
+    store.patch({ header: readHeader(), rows: readRows(), symptom: $('f-symptom').value, photos: $('f-photos').value,
+      notes: $('f-notes').value, features: picked });
+    runM1();
+    store.patch({ reportSection3: store.get().module1Result });
+    renderM2(); renderReport();
+    $('demo-chip').hidden = false;
+    setStatus('已填入演示数据（标注为“演示数据”，仅用于体验流程）。');
+  });
+
+  addRow(null, true);
+  renderM1Empty();
+  renderM2();
+  renderReport();
+  switchTab('1');
+})();
+</script>
+</body>
+</html>
