@@ -1,5 +1,6 @@
 # 植无忧·树木识别与林业实训报告助手
 > 🌳 单文件静态网页版｜面向林业、园林、生态专业野外实训「识别 → 调查 → 成文」闭环工具
+> 🚀 在线演示地址：https://byte-lhb.github.io/zhi-wu-you/
 <img width="2532" height="1400" alt="植无忧主页截图" src="https://github.com/user-attachments/assets/457918f9-ae09-4aa8-8317-71b1fa50c54c" />
 
 
